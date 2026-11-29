@@ -28,6 +28,7 @@
 extern "C" {
 #endif
 
+#define MB     ((uint64_t)1024 * 1024)
 #define GB     ((uint64_t)1024 * 1024 * 1024)
 #define GIGA   ((uint64_t)1000000000)
 

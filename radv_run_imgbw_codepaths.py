@@ -4,10 +4,10 @@ Run imgbw configurations for RADV and save the CSV results in a directory.
 
 Recommended options:
 - navi48: -llc-size=64M -exec-size=256M
-- navi33: -llc-size=32M -exec-size=128M
-- navi23: -llc-size=32M -exec-size=128M
-- vega10: -llc-size=4M -exec-size=128M
-- polaris10: -llc-size=2M -exec-size=128M
+- navi33: -llc-size=32M -exec-size=64M
+- navi23: -llc-size=32M -exec-size=64M
+- vega10: -llc-size=4M -exec-size=64M
+- polaris10: -llc-size=2M -exec-size=64M
 - bonaire: -llc-size=512K -exec-size=64M
 - pitcairn: -llc-size=512K -exec-size=64M
 """
@@ -35,19 +35,24 @@ def main():
     if any(arg.startswith('-output=') for arg in benchmark_args):
         parser.error('Use --output-dir instead of -output=')
 
+    """
+        ('3-fast-clear', {'radv_image_meta_path': '3'}, [], 'vkd.imgbw'),
+        ('4-default-concurrent', {'RADV_EXPERIMENTAL': 'transfer_queue'}, ['-concurrent=gfx,compute,transfer'], 'vkd.imgbw'),
+        ('5-default-general', {}, ['-general'], 'vkd.imgbw'),
+        ('6-radeonsi', {}, [], 'gl.imgbw'),
+"""
+
     configurations = [
         ('0-default', {}, [], 'vkd.imgbw'),
         ('1-fragment', {'radv_image_meta_path': '1'}, [], 'vkd.imgbw'),
         ('2-compute', {'radv_image_meta_path': '2'}, [], 'vkd.imgbw'),
-        ('3-fast-clear', {'radv_image_meta_path': '3'}, [], 'vkd.imgbw'),
-        ('4-default-concurrent', {'RADV_EXPERIMENTAL': 'transfer_queue'}, ['-concurrent=gfx,compute,transfer'], 'vkd.imgbw'),
-        ('5-default-general', {}, ['-general'], 'vkd.imgbw'),
-        #('6-radeonsi', {}, [], 'gl.imgbw'),
+        ('3-compute-dst-temporal', {'radv_image_meta_path': '2', 'AC_CS_BLIT_DST_NON_TEMPORAL': '0'}, [], 'vkd.imgbw'),
+        ('4-compute-dst-no-temporal', {'radv_image_meta_path': '2', 'AC_CS_BLIT_DST_NON_TEMPORAL': '1'}, [], 'vkd.imgbw'),
     ]
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output_dir = args.output_dir.resolve()
-    allow_overwrite = output_dir == Path('/tmp') or Path('/tmp') in output_dir.parents
+    allow_overwrite = False #output_dir == Path('/tmp') or Path('/tmp') in output_dir.parents
 
     for name, _, _, _ in configurations:
         path = args.output_dir / f'{name}.csv'
@@ -59,6 +64,7 @@ def main():
     # Do not let an inherited override change the default configurations.
     base_env.pop('radv_image_meta_path', None)
     base_env.pop('RADV_EXPERIMENTAL', None)
+    base_env.pop('AC_CS_BLIT_DST_NON_TEMPORAL', None)
     failures = []
 
     # Run the tests

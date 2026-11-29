@@ -30,6 +30,111 @@
 
 #define SQRT_2             1.414213562
 
+enum {
+   TEST_CLEAR_FB,
+   TEST_CLEAR_ATTACHMENTS,
+   TEST_CLEAR_FB_THEN_DRAW_SOLID,
+   TEST_CLEAR_FB_THEN_DRAW_TEXTURED,
+   TEST_CLEAR_FB_THEN_TRANSITION_READ,
+   TEST_CLEAR_FB_THEN_TRANSITION_GENERAL,
+   TEST_CLEAR_IMAGE,
+   TEST_COPY,
+   TEST_BLIT,
+   TEST_BLIT_MINIFY_NEAREST,
+   TEST_BLIT_MINIFY_LINEAR,
+   TEST_BLIT_MAGNIFY_NEAREST,
+   TEST_BLIT_MAGNIFY_LINEAR,
+   TEST_RESOLVE,
+   NUM_TESTS,
+};
+
+static const char *test_strings[] = {
+   [TEST_CLEAR_FB] = "clear_framebuffer",
+   [TEST_CLEAR_ATTACHMENTS] = "clear_attachments",
+   [TEST_CLEAR_FB_THEN_DRAW_SOLID] = "clear_fb_then_draw_solid",
+   [TEST_CLEAR_FB_THEN_DRAW_TEXTURED] = "clear_fb_then_draw_textured",
+   [TEST_CLEAR_FB_THEN_TRANSITION_READ] = "clear_fb_then_transition_read",
+   [TEST_CLEAR_FB_THEN_TRANSITION_GENERAL] = "clear_fb_then_transition_general",
+   [TEST_CLEAR_IMAGE] = "clear_image",
+   [TEST_COPY] = "copy",
+   [TEST_BLIT] = "blit",
+   [TEST_BLIT_MINIFY_NEAREST] = "blit_minify_nearest",
+   [TEST_BLIT_MINIFY_LINEAR] = "blit_minify_linear",
+   [TEST_BLIT_MAGNIFY_NEAREST] = "blit_magnify_nearest",
+   [TEST_BLIT_MAGNIFY_LINEAR] = "blit_magnify_linear",
+   [TEST_RESOLVE] = "resolve",
+};
+
+enum {
+   LAYOUT_DEFAULT,
+   LAYOUT_SRC_LINEAR,
+   LAYOUT_DST_LINEAR,
+   NUM_LAYOUTS,
+};
+
+static const char *layout_strings[] = {
+   [LAYOUT_DEFAULT] = "",
+   [LAYOUT_SRC_LINEAR] = ".src_linear",
+   [LAYOUT_DST_LINEAR] = ".dst_linear",
+};
+
+enum {
+   LAYER_COUNT_1,
+   LAYER_COUNT_8,
+   NUM_LAYER_COUNTS,
+};
+
+static const unsigned layer_counts[] = {
+   [LAYER_COUNT_1] = 1,
+   [LAYER_COUNT_8] = 8,
+};
+
+enum {
+   REGION_FULL,
+   REGION_PARTIAL,
+   REGION_FULL_YFLIP,
+   NUM_REGIONS,
+};
+
+static const char *region_strings[] = {
+   [REGION_FULL] = ".region_full",
+   [REGION_PARTIAL] = ".region_partial",
+   [REGION_FULL_YFLIP] = ".region_yflip",
+};
+
+enum {
+   FILL_BLACK,
+   FILL_SOLID,
+   FILL_GRADIENT,
+   FILL_RANDOM,
+   FILL_SMOOTH_64X64_TRIANGLES,
+   FILL_SMOOTH_32X32_TRIANGLES,
+   FILL_SMOOTH_16X16_TRIANGLES,
+   FILL_SMOOTH_8X8_TRIANGLES,
+   FILL_SMOOTH_4X4_TRIANGLES,
+   FILL_TEXTURED_32X32_TRIANGLES,
+   FILL_TEXTURED_16X16_TRIANGLES,
+   FILL_TEXTURED_8X8_TRIANGLES,
+   FILL_TEXTURED_4X4_TRIANGLES,
+   NUM_FILLS,
+};
+
+static const char *fill_strings[] = {
+   [FILL_BLACK] = "black",
+   [FILL_SOLID] = "solid",
+   [FILL_GRADIENT] = "gradient",
+   [FILL_RANDOM] = "random",
+   [FILL_SMOOTH_64X64_TRIANGLES] = "smooth_64x64_tris",
+   [FILL_SMOOTH_32X32_TRIANGLES] = "smooth_32x32_tris",
+   [FILL_SMOOTH_16X16_TRIANGLES] = "smooth_16x16_tris",
+   [FILL_SMOOTH_8X8_TRIANGLES] = "smooth_8x8_tris",
+   [FILL_SMOOTH_4X4_TRIANGLES] = "smooth_4x4_tris",
+   [FILL_TEXTURED_32X32_TRIANGLES] = "textured_32x32_tris",
+   [FILL_TEXTURED_16X16_TRIANGLES] = "textured_16x16_tris",
+   [FILL_TEXTURED_8X8_TRIANGLES] = "textured_8x8_tris",
+   [FILL_TEXTURED_4X4_TRIANGLES] = "textured_4x4_tris",
+};
+
 typedef struct {
    const char *name;
    unsigned num_color_attachments;
@@ -646,116 +751,6 @@ draw_triangles(api_context *ctx, misc_state *state, bool textured, unsigned tria
    ctx->end_render_pass(ctx);
 }
 
-enum {
-   TEST_CLEAR_FB,
-   TEST_CLEAR_ATTACHMENTS,
-   TEST_CLEAR_FB_THEN_DRAW_SOLID,
-   TEST_CLEAR_FB_THEN_DRAW_TEXTURED,
-   TEST_CLEAR_FB_THEN_TRANSITION_READ,
-   TEST_CLEAR_FB_THEN_TRANSITION_GENERAL,
-   TEST_CLEAR_IMAGE,
-   TEST_COPY,
-   TEST_BLIT,
-   TEST_BLIT_MINIFY_NEAREST,
-   TEST_BLIT_MINIFY_LINEAR,
-   TEST_BLIT_MAGNIFY_NEAREST,
-   TEST_BLIT_MAGNIFY_LINEAR,
-   TEST_RESOLVE,
-   NUM_TESTS,
-};
-
-static const char *test_strings[] = {
-   [TEST_CLEAR_FB] = "clear_framebuffer",
-   [TEST_CLEAR_ATTACHMENTS] = "clear_attachments",
-   [TEST_CLEAR_FB_THEN_DRAW_SOLID] = "clear_fb_then_draw_solid",
-   [TEST_CLEAR_FB_THEN_DRAW_TEXTURED] = "clear_fb_then_draw_textured",
-   [TEST_CLEAR_FB_THEN_TRANSITION_READ] = "clear_fb_then_transition_read",
-   [TEST_CLEAR_FB_THEN_TRANSITION_GENERAL] = "clear_fb_then_transition_general",
-   [TEST_CLEAR_IMAGE] = "clear_image",
-   [TEST_COPY] = "copy",
-   [TEST_BLIT] = "blit",
-   [TEST_BLIT_MINIFY_NEAREST] = "blit_minify_nearest",
-   [TEST_BLIT_MINIFY_LINEAR] = "blit_minify_linear",
-   [TEST_BLIT_MAGNIFY_NEAREST] = "blit_magnify_nearest",
-   [TEST_BLIT_MAGNIFY_LINEAR] = "blit_magnify_linear",
-   [TEST_RESOLVE] = "resolve",
-};
-
-enum {
-   LAYOUT_DEFAULT,
-   LAYOUT_SRC_LINEAR,
-   LAYOUT_DST_LINEAR,
-   NUM_LAYOUTS,
-};
-
-static const char *layout_strings[] = {
-   [LAYOUT_DEFAULT] = "",
-   [LAYOUT_SRC_LINEAR] = ".src_linear",
-   [LAYOUT_DST_LINEAR] = ".dst_linear",
-};
-
-enum {
-   LAYER_COUNT_1,
-   LAYER_COUNT_4,
-   NUM_LAYER_COUNTS,
-};
-
-static const unsigned layer_counts[] = {
-   [LAYER_COUNT_1] = 1,
-   [LAYER_COUNT_4] = 4,
-};
-
-static const char *layer_count_strings[] = {
-   [LAYER_COUNT_1] = "_array1",
-   [LAYER_COUNT_4] = "_array4",
-};
-
-enum {
-   REGION_FULL,
-   REGION_PARTIAL,
-   REGION_FULL_YFLIP,
-   NUM_REGIONS,
-};
-
-static const char *region_strings[] = {
-   [REGION_FULL] = ".region_full",
-   [REGION_PARTIAL] = ".region_partial",
-   [REGION_FULL_YFLIP] = ".region_yflip",
-};
-
-enum {
-   FILL_BLACK,
-   FILL_SOLID,
-   FILL_GRADIENT,
-   FILL_RANDOM,
-   FILL_SMOOTH_64X64_TRIANGLES,
-   FILL_SMOOTH_32X32_TRIANGLES,
-   FILL_SMOOTH_16X16_TRIANGLES,
-   FILL_SMOOTH_8X8_TRIANGLES,
-   FILL_SMOOTH_4X4_TRIANGLES,
-   FILL_TEXTURED_32X32_TRIANGLES,
-   FILL_TEXTURED_16X16_TRIANGLES,
-   FILL_TEXTURED_8X8_TRIANGLES,
-   FILL_TEXTURED_4X4_TRIANGLES,
-   NUM_FILLS,
-};
-
-static const char *fill_strings[] = {
-   [FILL_BLACK] = "black",
-   [FILL_SOLID] = "solid",
-   [FILL_GRADIENT] = "gradient",
-   [FILL_RANDOM] = "random",
-   [FILL_SMOOTH_64X64_TRIANGLES] = "smooth_64x64_tris",
-   [FILL_SMOOTH_32X32_TRIANGLES] = "smooth_32x32_tris",
-   [FILL_SMOOTH_16X16_TRIANGLES] = "smooth_16x16_tris",
-   [FILL_SMOOTH_8X8_TRIANGLES] = "smooth_8x8_tris",
-   [FILL_SMOOTH_4X4_TRIANGLES] = "smooth_4x4_tris",
-   [FILL_TEXTURED_32X32_TRIANGLES] = "textured_32x32_tris",
-   [FILL_TEXTURED_16X16_TRIANGLES] = "textured_16x16_tris",
-   [FILL_TEXTURED_8X8_TRIANGLES] = "textured_8x8_tris",
-   [FILL_TEXTURED_4X4_TRIANGLES] = "textured_4x4_tris",
-};
-
 static bool
 is_scaled_blit(unsigned test_index)
 {
@@ -811,14 +806,19 @@ region_always_full(api_context *ctx, unsigned test_index, unsigned layout)
 static void
 get_subtest_name(api_context *ctx, char *out, size_t max_len, unsigned test_index,
                  VkImageType img_type, unsigned format_index, unsigned samples,
-                 unsigned layer_count_option, bool cache_miss, unsigned layout, unsigned fill_option,
+                 unsigned layers, bool cache_miss, unsigned layout, unsigned fill_option,
                  unsigned region_option)
 {
    bool print_region = !region_always_full(ctx, test_index, layout);
+   char str_layers[16];
+
+   if (img_type == VK_IMAGE_TYPE_2D)
+      snprintf(str_layers, sizeof(str_layers), ".%ulayers", layers);
+   else
+      str_layers[0] = 0;
 
    snprintf(out, max_len, "%s.%ud%s.%s.%us.%s%s.fill_%s%s",
-            test_strings[test_index], img_type + 1,
-            img_type == VK_IMAGE_TYPE_2D ? layer_count_strings[layer_count_option] : "",
+            test_strings[test_index], img_type + 1, str_layers,
             formats[format_index].name, samples, cache_miss ? "miss" : "hit",
             layout_strings[layout], fill_strings[fill_option],
             print_region ? region_strings[region_option] : "");
@@ -827,7 +827,7 @@ get_subtest_name(api_context *ctx, char *out, size_t max_len, unsigned test_inde
 static void
 print_table_row(api_context *ctx, unsigned max_size, bool header, unsigned test_index,
                 VkImageType img_type, unsigned format_index, unsigned samples,
-                unsigned layer_count_option, bool cache_miss, unsigned layout, unsigned fill_option,
+                unsigned layers, bool cache_miss, unsigned layout, unsigned fill_option,
                 unsigned region_option)
 {
    const unsigned name_indent = 90;
@@ -846,7 +846,7 @@ print_table_row(api_context *ctx, unsigned max_size, bool header, unsigned test_
       char subtest[128];
 
       get_subtest_name(ctx, subtest, sizeof(subtest), test_index, img_type, format_index, samples,
-                       layer_count_option, cache_miss, layout, fill_option, region_option);
+                       layers, cache_miss, layout, fill_option, region_option);
       fprintf(ctx->output, "%s.%-*s",
               ctx->options.name_prefix, (int)(name_indent - strlen(ctx->options.name_prefix) - 1), subtest);
    }
@@ -873,7 +873,7 @@ transfer_ownership(api_context *ctx, unsigned num_images, api_image **images,
 static bool
 should_test_fill_and_region(api_context *ctx, unsigned test_index, VkImageType img_type,
                             unsigned format_index, unsigned samples, unsigned src_samples,
-                            bool cache_miss, unsigned layer_count_option, unsigned layout,
+                            bool cache_miss, unsigned layers, unsigned layout,
                             unsigned fill_option, unsigned region_option)
 {
    /* Skip invalid and unimportant tests. */
@@ -922,7 +922,7 @@ should_test_fill_and_region(api_context *ctx, unsigned test_index, VkImageType i
    if (ctx->options.regex_subtest_filter) {
       char name[128];
       get_subtest_name(ctx, name, sizeof(name), test_index, img_type, format_index,
-                       samples, layer_count_option, cache_miss, layout, fill_option,
+                       samples, layers, cache_miss, layout, fill_option,
                        region_option);
 
       if (!regex_matches(ctx->options.regex_subtest_filter, name))
@@ -1101,7 +1101,7 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                            for (unsigned region_option = 0; region_option < NUM_REGIONS; region_option++) {
                               if (should_test_fill_and_region(ctx, test_index, img_type, format_index,
                                                               samples, src_samples, cache_miss,
-                                                              layer_count_option, layout, fill_option,
+                                                              layers, layout, fill_option,
                                                               region_option)) {
                                  match = true;
                                  break;
@@ -1129,8 +1129,7 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                                  !(ctx->linear_fb_format_sample_count_support[formats[format_index].color_format])))
                            unsupported = true;
 
-                        if (is_blit(test_index) &&
-                            (layer_count_option != LAYER_COUNT_1 || img_type == VK_IMAGE_TYPE_3D) &&
+                        if (is_blit(test_index) && (layers != 1 || img_type == VK_IMAGE_TYPE_3D) &&
                             !ctx->has_blit_image_3d)
                            unsupported = true;
 
@@ -1144,8 +1143,7 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                             !ctx->has_depth_msaa_resolve)
                            unsupported = true;
 
-                        if (test_index == TEST_RESOLVE && layer_count_option != LAYER_COUNT_1 &&
-                            !ctx->has_resolve_image_layers)
+                        if (test_index == TEST_RESOLVE && layers != 1 && !ctx->has_resolve_image_layers)
                            unsupported = true;
 
                         /* Layered image initialization and draw require the gl_Layer VS output. */
@@ -1230,11 +1228,11 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                            if (img_type == VK_IMAGE_TYPE_2D) {
                               unsigned num_pixels_per_layer = num_pixels / layers;
 
-                              width = height = get_next_power_of_two(sqrt(num_pixels_per_layer));
+                              width = height = get_next_power_of_two(ceil(sqrt(num_pixels_per_layer)));
 
                               if (IS_POT(bpe_total) && IS_POT(num_pixels_per_layer)) {
-                                 for (unsigned i = 0; width * height != num_pixels_per_layer; i++) {
-                                    if (i % 2 == 1)
+                                 while (width * height != num_pixels_per_layer) {
+                                    if (width > height)
                                        width /= 2;
                                     else
                                        height /= 2;
@@ -1283,14 +1281,31 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
 
                            sets[num_image_sets].exceeds_limits = false;
 
-                           /* Don't allow the tested size to use >= 25% of max_memory_allocations because
-                            * the ring can be very large.
-                            *
-                            * 5 is the maximum number of images per set.
+                           /* Cache misses are implemented by cycling through a ring of images
+                            * throughout testing instead of running the test on a single image
+                            * to ensure that no image can stay in caches between tests assuming
+                            * the cache isn't enormous. HW fast clear and compression might be
+                            * able to defeat this in some cases.
                             */
-                           if (cache_miss) {
+                           sets[num_image_sets].ring_size = cache_miss ? max_size / size : 1;
+                           assert(sets[num_image_sets].ring_size);
+
+                           if (sets[num_image_sets].ring_size > 1) {
+                              const unsigned num_images =
+                                 !is_clear(test_index) + formats[format_index].num_color_attachments +
+                                 !!formats[format_index].zs_format;
+
+                              /* Don't allow the tested size to use >= 25% of max_memory_allocations because
+                               * the ring can be very large.
+                               */
                               sets[num_image_sets].exceeds_limits |=
-                                 (max_size / size) * 5 >= ctx->max_memory_allocations / 4;
+                                 sets[num_image_sets].ring_size * num_images >= ctx->max_memory_allocations / 4;
+
+                              /* Skip formats that may exhaust memory with cache miss tests due to
+                               * GPU-specific per-layer padding.
+                               */
+                              sets[num_image_sets].exceeds_limits |=
+                                 (samples > 1 || formats[format_index].zs_format) && size < 4 * layers * MIN_SIZE;
                            }
 
                            /* Check against limits. */
@@ -1315,19 +1330,6 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                            }
 
                            if (stage == RUN && !unsupported && !sets[num_image_sets].exceeds_limits) {
-                              if (cache_miss) {
-                                 /* Cache misses are implemented by cycling through a ring of images
-                                  * throughout testing instead of running the test on a single image
-                                  * to ensure that no image can stay in caches between tests assuming
-                                  * the cache isn't enormous. HW fast clear and compression might be
-                                  * able to defeat this in some cases.
-                                  */
-                                 sets[num_image_sets].ring_size = max_size / size;
-                                 assert(sets[num_image_sets].ring_size);
-                              } else {
-                                 sets[num_image_sets].ring_size = 1;
-                              }
-
                               sets[num_image_sets].ring = calloc(sets[num_image_sets].ring_size,
                                                                  sizeof(ring_element_struct));
 
@@ -1429,7 +1431,7 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                            for (unsigned region_option = 0; region_option < NUM_REGIONS; region_option++) {
                               if (should_test_fill_and_region(ctx, test_index, img_type, format_index,
                                                               samples, src_samples, cache_miss,
-                                                              layer_count_option, layout, fill_option,
+                                                              layers, layout, fill_option,
                                                               region_option)) {
                                  match = true;
                                  break;
@@ -1538,13 +1540,13 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                            for (unsigned region_option = 0; region_option < NUM_REGIONS; region_option++) {
                               if (!should_test_fill_and_region(ctx, test_index, img_type, format_index,
                                                                samples, src_samples, cache_miss,
-                                                               layer_count_option, layout, fill_option,
+                                                               layers, layout, fill_option,
                                                                region_option))
                                  continue;
 
                               if (stage == REPORT) {
                                  print_table_row(ctx, max_size, false, test_index, img_type, format_index, samples,
-                                                 layer_count_option, cache_miss, layout, fill_option, region_option);
+                                                 layers, cache_miss, layout, fill_option, region_option);
                               }
 
                               bool report_na = unsupported;
@@ -1561,7 +1563,10 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                                  if (stage == INIT_AND_COUNT_TESTS)
                                     (*num_tests)++;
 
-                                 if (report_na || sets[set].exceeds_limits) {
+                                 if (report_na || sets[set].exceeds_limits ||
+                                     /* Skip partial regions that would be too small. */
+                                     (region_option == REGION_PARTIAL &&
+                                      sets[set].dst_width <= 16 && sets[set].dst_height <= 16)) {
                                     if (stage == RUN)
                                        print_progress(*num_tests, &num_visited_tests, 50);
 
@@ -1593,14 +1598,19 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
 
                                  case REGION_PARTIAL: {
                                     assert(!is_scaled_blit(test_index));
+                                    assert(dst_box.width >= 2);
+                                    assert(dst_box.height >= 2);
 
                                     const unsigned off = 3;
+
                                     dst_box.x = off;
                                     dst_box.width -= off;
+
                                     if (img_type >= VK_IMAGE_TYPE_2D) {
                                        dst_box.y = off;
                                        dst_box.height -= off;
                                     }
+
                                     src_box = dst_box;
                                     break;
                                  }
@@ -1816,6 +1826,9 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                            }
 
                            for (unsigned set = 0; set < num_image_sets; set++) {
+                              if (sets[set].exceeds_limits)
+                                 continue;
+
                               for (unsigned r = 0; r < sets[set].ring_size; r++) {
                                  if (sets[set].ring[r].src_fb)
                                     ctx->destroy_framebuffer(ctx, sets[set].ring[r].src_fb);
@@ -1877,13 +1890,13 @@ test_imgbw(api_context *ctx)
       if (max_size < MIN_SIZE)
          error("llc_size is too small for this test.");
    } else {
-      printf("Note: To optimize execution times, set -llc-size=N to the size of the last level cache.\n");
+      printf("Tip: To reduce execution times, set -llc-size=N to the size of the last level cache.\n");
 
    }
 
    if (!ctx->options.exec_size) {
       ctx->options.exec_size = 256 * 1024 * 1024;
-      printf("Note: To optimize execution times, set -exec-size=N to the ideal amount of memory accessed per test for result stability.\n");
+      printf("Tip: To reduce execution times, set -exec-size=N to the minimum non-noisy size of memory accessed per test.\n");
    }
 
    if (ctx->options.pix)

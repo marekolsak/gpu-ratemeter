@@ -394,7 +394,7 @@ Decoding the clear/copy/blit/resolve region identifiers in subtest names:
 
 Decoding other identifiers in subtest names:
 - `hit`, `miss`: the test exercises only cache hits or cache misses
-- `2d_array1`, `2d_array4`, `3d`: the image dimensionality, `arrayN` means N layers
+- `2d.Nlayers`, `3d`: the image dimensionality, N is the number of layers
 - `1s`-`8s`: the number of samples
 - `src_linear`: the source image uses linear tiling
 - `dst_linear`: the destination image uses linear tiling
