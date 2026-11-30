@@ -31,12 +31,11 @@
 #define SQRT_2             1.414213562
 
 enum {
-   TEST_CLEAR_FB,
-   TEST_CLEAR_ATTACHMENTS,
    TEST_CLEAR_FB_THEN_DRAW_SOLID,
    TEST_CLEAR_FB_THEN_DRAW_TEXTURED,
-   TEST_CLEAR_FB_THEN_TRANSITION_READ,
-   TEST_CLEAR_FB_THEN_TRANSITION_GENERAL,
+   TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_READ,
+   TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL,
+   TEST_CLEAR_ATTACHMENTS_THEN_DRAW_SOLID,
    TEST_CLEAR_IMAGE,
    TEST_COPY,
    TEST_BLIT,
@@ -49,12 +48,11 @@ enum {
 };
 
 static const char *test_strings[] = {
-   [TEST_CLEAR_FB] = "clear_framebuffer",
-   [TEST_CLEAR_ATTACHMENTS] = "clear_attachments",
    [TEST_CLEAR_FB_THEN_DRAW_SOLID] = "clear_fb_then_draw_solid",
    [TEST_CLEAR_FB_THEN_DRAW_TEXTURED] = "clear_fb_then_draw_textured",
-   [TEST_CLEAR_FB_THEN_TRANSITION_READ] = "clear_fb_then_transition_read",
-   [TEST_CLEAR_FB_THEN_TRANSITION_GENERAL] = "clear_fb_then_transition_general",
+   [TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_READ] = "clear_fb_then_draw_then_transition_read",
+   [TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL] = "clear_fb_then_draw_then_transition_general",
+   [TEST_CLEAR_ATTACHMENTS_THEN_DRAW_SOLID] = "clear_attachments_then_draw_solid",
    [TEST_CLEAR_IMAGE] = "clear_image",
    [TEST_COPY] = "copy",
    [TEST_BLIT] = "blit",
@@ -786,19 +784,18 @@ verify_content(api_context *ctx, api_image *image, unsigned test_index, unsigned
 static bool
 is_clear(unsigned test_index)
 {
-   return test_index == TEST_CLEAR_FB ||
-          test_index == TEST_CLEAR_ATTACHMENTS ||
+   return test_index == TEST_CLEAR_ATTACHMENTS_THEN_DRAW_SOLID ||
           test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID ||
           test_index == TEST_CLEAR_FB_THEN_DRAW_TEXTURED ||
-          test_index == TEST_CLEAR_FB_THEN_TRANSITION_READ ||
-          test_index == TEST_CLEAR_FB_THEN_TRANSITION_GENERAL ||
+          test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_READ ||
+          test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL ||
           test_index == TEST_CLEAR_IMAGE;
 }
 
 static bool
 region_always_full(api_context *ctx, unsigned test_index, unsigned layout)
 {
-   return (is_clear(test_index) && test_index != TEST_CLEAR_ATTACHMENTS) ||
+   return (is_clear(test_index) && test_index != TEST_CLEAR_ATTACHMENTS_THEN_DRAW_SOLID) ||
           layout == LAYOUT_SRC_LINEAR || layout == LAYOUT_DST_LINEAR ||
           is_scaled_blit(test_index) || ctx->options.queue == api_queue_transfer;
 }
@@ -1022,7 +1019,7 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                continue;
 
             if ((test_index == TEST_CLEAR_FB_THEN_DRAW_TEXTURED ||
-                 test_index == TEST_CLEAR_FB_THEN_TRANSITION_GENERAL) && formats[format_index].zs_format)
+                 test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL) && formats[format_index].zs_format)
                continue;
 
             bool multiple_attachments = formats[format_index].num_color_attachments +
@@ -1117,8 +1114,8 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                         /* Report n/a for unsupported tests. */
                         bool unsupported = false;
 
-                        if ((test_index == TEST_CLEAR_FB_THEN_TRANSITION_READ ||
-                             test_index == TEST_CLEAR_FB_THEN_TRANSITION_GENERAL) &&
+                        if ((test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_READ ||
+                             test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL) &&
                             (!ctx->has_image_layout_transitions || ctx->options.general))
                            unsupported = true;
 
@@ -1149,15 +1146,16 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                         /* Layered image initialization and draw require the gl_Layer VS output. */
                         if ((test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID ||
                              test_index == TEST_CLEAR_FB_THEN_DRAW_TEXTURED ||
-                             test_index == TEST_CLEAR_FB_THEN_TRANSITION_READ ||
-                             test_index == TEST_CLEAR_FB_THEN_TRANSITION_GENERAL ||
+                             test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_READ ||
+                             test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL ||
+                             test_index == TEST_CLEAR_ATTACHMENTS_THEN_DRAW_SOLID ||
                              test_index == TEST_COPY ||
                              is_blit(test_index) ||
                              test_index == TEST_RESOLVE) &&
                             (img_type == VK_IMAGE_TYPE_3D || layers > 1) && !ctx->has_vs_tes_layer_output)
                            unsupported = true;
 
-                        if (test_index == TEST_CLEAR_FB_THEN_TRANSITION_GENERAL) {
+                        if (test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL) {
                            if (formats[format_index].color_format &&
                                !(ctx->storage_image_format_sample_count_support[formats[format_index].color_format] & samples))
                               unsupported = true;
@@ -1334,9 +1332,9 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                                                                  sizeof(ring_element_struct));
 
                               VkImageUsageFlags dst_usage =
-                                 (test_index == TEST_CLEAR_FB_THEN_TRANSITION_READ ?
+                                 (test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_READ ?
                                      VK_IMAGE_USAGE_SAMPLED_BIT : 0) |
-                                 (test_index == TEST_CLEAR_FB_THEN_TRANSITION_GENERAL ?
+                                 (test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL ?
                                      VK_IMAGE_USAGE_STORAGE_BIT : 0);
 
                               for (unsigned r = 0; r < sets[num_image_sets].ring_size; r++) {
@@ -1676,40 +1674,38 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                                        }
 
                                        switch (test_index) {
-                                       case TEST_CLEAR_FB:
-                                       case TEST_CLEAR_ATTACHMENTS:
+                                       case TEST_CLEAR_ATTACHMENTS_THEN_DRAW_SOLID:
                                        case TEST_CLEAR_FB_THEN_DRAW_SOLID:
                                        case TEST_CLEAR_FB_THEN_DRAW_TEXTURED:
-                                       case TEST_CLEAR_FB_THEN_TRANSITION_READ:
-                                       case TEST_CLEAR_FB_THEN_TRANSITION_GENERAL:
+                                       case TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_READ:
+                                       case TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL:
                                           ctx->begin_render_pass(ctx,
                                                                  &(api_render_pass_desc) {
                                                                     .fb = sets[set].ring[ring_elem].dst_fb,
-                                                                    .clear = test_index != TEST_CLEAR_ATTACHMENTS,
+                                                                    .clear = test_index != TEST_CLEAR_ATTACHMENTS_THEN_DRAW_SOLID,
                                                                     .clear_values = clear_values,
                                                                  });
 
-                                          if (test_index == TEST_CLEAR_ATTACHMENTS) {
+                                          if (test_index == TEST_CLEAR_ATTACHMENTS_THEN_DRAW_SOLID) {
                                              ctx->clear_attachments(ctx,
                                                                     &(api_clear_attachments_desc){
                                                                        .box = dst_box,
                                                                        .clear_values = clear_values,
                                                                     });
-                                          } else if (test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID ||
-                                                     test_index == TEST_CLEAR_FB_THEN_DRAW_TEXTURED) {
-                                             draw_solid_or_textured(ctx, misc_state,
-                                                                    sets[set].ring[ring_elem].dst_fb,
-                                                                    set, format_index,
-                                                                    test_index == TEST_CLEAR_FB_THEN_DRAW_TEXTURED);
                                           }
+
+                                          draw_solid_or_textured(ctx, misc_state,
+                                                                 sets[set].ring[ring_elem].dst_fb,
+                                                                 set, format_index,
+                                                                 test_index == TEST_CLEAR_FB_THEN_DRAW_TEXTURED);
 
                                           ctx->end_render_pass(ctx);
                                           ctx->barrier_images(ctx, sets[set].ring[ring_elem].num_all_images,
                                                               sets[set].ring[ring_elem].all, false, ctx->options.queue,
                                                               ctx->options.queue,
-                                                              test_index == TEST_CLEAR_FB_THEN_TRANSITION_READ ?
+                                                              test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_READ ?
                                                                  VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL :
-                                                                 test_index == TEST_CLEAR_FB_THEN_TRANSITION_GENERAL ?
+                                                                 test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL ?
                                                                     VK_IMAGE_LAYOUT_GENERAL : 0);
                                           break;
 
@@ -1771,8 +1767,15 @@ run(api_context *ctx, test_stage stage, unsigned *num_tests,
                                                             num_src_pixels * src_samples);
 
                                     if (test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID ||
-                                        test_index == TEST_CLEAR_FB_THEN_DRAW_TEXTURED)
-                                       bytes *= 2;
+                                        test_index == TEST_CLEAR_FB_THEN_DRAW_TEXTURED ||
+                                        test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_READ ||
+                                        test_index == TEST_CLEAR_FB_THEN_DRAW_SOLID_THEN_TRANSITION_GENERAL ||
+                                        test_index == TEST_CLEAR_ATTACHMENTS_THEN_DRAW_SOLID) {
+                                       uint64_t drawn_dst_pixels = (uint64_t)num_runs * sets[set].dst_width *
+                                                                   sets[set].dst_height * sets[set].dst_depth;
+
+                                       bytes += drawn_dst_pixels * bpe * dst_samples;
+                                    }
 
                                     uint64_t items = ctx->options.pix ? num_dst_pixels : bytes;
 

@@ -36,7 +36,6 @@ def main():
         parser.error('Use --output-dir instead of -output=')
 
     """
-        ('3-fast-clear', {'radv_image_meta_path': '3'}, [], 'vkd.imgbw'),
         ('4-default-concurrent', {'RADV_EXPERIMENTAL': 'transfer_queue'}, ['-concurrent=gfx,compute,transfer'], 'vkd.imgbw'),
         ('5-default-general', {}, ['-general'], 'vkd.imgbw'),
         ('6-radeonsi', {}, [], 'gl.imgbw'),
@@ -47,7 +46,8 @@ def main():
         ('1-fragment', {'radv_image_meta_path': '1'}, [], 'vkd.imgbw'),
         ('2-compute', {'radv_image_meta_path': '2'}, [], 'vkd.imgbw'),
         ('3-compute-dst-temporal', {'radv_image_meta_path': '2', 'AC_CS_BLIT_DST_NON_TEMPORAL': '0'}, [], 'vkd.imgbw'),
-        ('4-compute-dst-no-temporal', {'radv_image_meta_path': '2', 'AC_CS_BLIT_DST_NON_TEMPORAL': '1'}, [], 'vkd.imgbw'),
+        ('4-compute-dst-non-temporal', {'radv_image_meta_path': '2', 'AC_CS_BLIT_DST_NON_TEMPORAL': '1'}, [], 'vkd.imgbw'),
+        ('5-fast-clear', {'radv_image_meta_path': '3'}, [], 'vkd.imgbw'),
     ]
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
