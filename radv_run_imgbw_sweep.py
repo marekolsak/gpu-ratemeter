@@ -23,10 +23,20 @@ def configurations():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Pass gpu-ratemeter options after the output directory, e.g. -- -llc-size=32M -exec-size=64M.",
+    )
     parser.add_argument("output_dir", type=Path)
     parser.add_argument("--binary", default="build/gpu-ratemeter")
-    args = parser.parse_args()
+    args, benchmark_args = parser.parse_known_args()
+    if benchmark_args[:1] == ["--"]:
+        benchmark_args = benchmark_args[1:]
+    if not any(arg.startswith("-llc-size=") and arg != "-llc-size=" for arg in benchmark_args):
+        parser.error("pass -llc-size=SIZE, e.g. -llc-size=32M")
+    if any(arg.startswith("-output=") for arg in benchmark_args):
+        parser.error("use output_dir instead of -output=")
+
     args.output_dir.mkdir(parents=True, exist_ok=True)
     failures = []
     with TemporaryDirectory(dir=args.output_dir) as staging:
@@ -43,7 +53,7 @@ def main():
                        AC_CS_BLIT_BPL=str(bpl),
                        AC_CS_BLIT_WAVE_SIZE=str(wave))
 
-            cmd = [args.binary, "-no-validator", "-llc-size=32M", f"-output={pending}", test]
+            cmd = [args.binary, "-no-validator", *benchmark_args, f"-output={pending}", test]
             print(name, flush=True)
             run = subprocess.run(cmd, env=env)
             if run.returncode or not pending.is_file() or not pending.stat().st_size:
