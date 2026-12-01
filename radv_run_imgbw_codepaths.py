@@ -64,6 +64,7 @@ def main():
     # Do not let an inherited override change the default configurations.
     base_env.pop('radv_image_meta_path', None)
     base_env.pop('RADV_EXPERIMENTAL', None)
+    base_env.pop('RADV_DEBUG', None)
     base_env.pop('AC_CS_BLIT_DST_NON_TEMPORAL', None)
     failures = []
 
