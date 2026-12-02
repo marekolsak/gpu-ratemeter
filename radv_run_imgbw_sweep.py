@@ -33,8 +33,8 @@ def main():
     )
     parser.add_argument("output_dir", type=Path)
     parser.add_argument("--binary", default="build/gpu-ratemeter")
-    parser.add_argument("-fmask", choices=("yes", "no"), default="no",
-                        help="filter BPL values for GPUs with FMASK (default: no)")
+    parser.add_argument("-fmask", choices=("yes", "no"), required=True,
+                        help="whether to filter BPL values for GPUs with FMASK")
     args, benchmark_args = parser.parse_known_args()
     if benchmark_args[:1] == ["--"]:
         benchmark_args = benchmark_args[1:]
