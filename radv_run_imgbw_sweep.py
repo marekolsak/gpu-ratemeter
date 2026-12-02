@@ -11,13 +11,17 @@ from tempfile import TemporaryDirectory
 FORMATS = {"r8": 1, "r16f": 2, "rgba8": 4, "rgba16f": 8, "rgba32f": 16}
 
 
-def configurations():
+def configurations(has_fmask):
     for operation in ("clear_image", "copy", "resolve"):
         samples = (2, 4, 8) if operation == "resolve" else (1, 2, 4, 8)
         for fmt, bpe in FORMATS.items():
             for count in samples:
                 test = f"vkd.imgbw.{operation}.2d.1layers.{fmt}.{count}s"
                 for multiplier in (1, 2, 4, 8, 16):
+                    # FMASK copies store all samples of a pixel in one lane.
+                    # Resolves write one sample, and full FMASK clears write sample 0.
+                    if has_fmask and operation == "copy" and multiplier < count:
+                        continue
                     for wave in (32, 64):
                         yield test, bpe * multiplier, wave
 
@@ -25,22 +29,26 @@ def configurations():
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Pass gpu-ratemeter options after the output directory, e.g. -- -llc-size=32M -exec-size=64M.",
+        epilog="Pass -llc-size=SIZE and optional -exec-size=SIZE, e.g. -- -llc-size=32M -exec-size=64M.",
     )
     parser.add_argument("output_dir", type=Path)
     parser.add_argument("--binary", default="build/gpu-ratemeter")
+    parser.add_argument("-fmask", choices=("yes", "no"), default="no",
+                        help="filter BPL values for GPUs with FMASK (default: no)")
     args, benchmark_args = parser.parse_known_args()
     if benchmark_args[:1] == ["--"]:
         benchmark_args = benchmark_args[1:]
-    if not any(arg.startswith("-llc-size=") and arg != "-llc-size=" for arg in benchmark_args):
+    for arg in benchmark_args:
+        name, _, value = arg.partition("=")
+        if name not in ("-llc-size", "-exec-size") or not value:
+            parser.error(f"expected -llc-size=SIZE or -exec-size=SIZE, got {arg!r}")
+    if not any(arg.startswith("-llc-size=") for arg in benchmark_args):
         parser.error("pass -llc-size=SIZE, e.g. -llc-size=32M")
-    if any(arg.startswith("-output=") for arg in benchmark_args):
-        parser.error("use output_dir instead of -output=")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     failures = []
     with TemporaryDirectory(dir=args.output_dir) as staging:
-        for test, bpl, wave in configurations():
+        for test, bpl, wave in configurations(args.fmask == "yes"):
             name = f"{test}.bpl{bpl}.wave{wave}.csv"
             result = args.output_dir / name
             if result.exists():
