@@ -17,13 +17,14 @@ def configurations(has_fmask):
         for fmt, bpe in FORMATS.items():
             for count in samples:
                 test = f"vkd.imgbw.{operation}.2d.1layers.{fmt}.{count}s"
+                # GENERAL disables sample-zero clears so we measure writes to every sample.
+                use_general = has_fmask and operation == "clear_image" and count > 1
+                dst_samples = 1 if operation == "resolve" else count
                 for multiplier in (1, 2, 4, 8, 16):
-                    # FMASK copies store all samples of a pixel in one lane.
-                    # Resolves write one sample, and full FMASK clears write sample 0.
-                    if has_fmask and operation == "copy" and multiplier < count:
+                    if has_fmask and multiplier < dst_samples:
                         continue
                     for wave in (32, 64):
-                        yield test, bpe * multiplier, wave
+                        yield test, bpe * multiplier, wave, use_general
 
 
 def main():
@@ -34,7 +35,7 @@ def main():
     parser.add_argument("output_dir", type=Path)
     parser.add_argument("--binary", default="build/gpu-ratemeter")
     parser.add_argument("-fmask", choices=("yes", "no"), required=True,
-                        help="whether to filter BPL values for GPUs with FMASK")
+                        help="whether the GPU has FMASK")
     args, benchmark_args = parser.parse_known_args()
     if benchmark_args[:1] == ["--"]:
         benchmark_args = benchmark_args[1:]
@@ -48,7 +49,7 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     failures = []
     with TemporaryDirectory(dir=args.output_dir) as staging:
-        for test, bpl, wave in configurations(args.fmask == "yes"):
+        for test, bpl, wave, use_general in configurations(args.fmask == "yes"):
             name = f"{test}.bpl{bpl}.wave{wave}.csv"
             result = args.output_dir / name
             if result.exists():
@@ -61,7 +62,10 @@ def main():
                        AC_CS_BLIT_BPL=str(bpl),
                        AC_CS_BLIT_WAVE_SIZE=str(wave))
 
-            cmd = [args.binary, "-no-validator", *benchmark_args, f"-output={pending}", test]
+            cmd = [args.binary, "-no-validator", *benchmark_args]
+            if use_general:
+                cmd.append("-general")
+            cmd.extend([f"-output={pending}", test])
             print(name, flush=True)
             run = subprocess.run(cmd, env=env)
             if run.returncode or not pending.is_file() or not pending.stat().st_size:
