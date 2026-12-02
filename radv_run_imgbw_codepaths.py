@@ -25,12 +25,15 @@ def main():
     parser.add_argument('--binary', default='build/gpu-ratemeter')
     parser.add_argument('--output-dir', type=Path, default=Path('/tmp/imgbw'))
     parser.add_argument('benchmark_args', nargs=argparse.REMAINDER,
-                        help='Shared benchmark options after --, e.g. -llc-size=32M')
+                        help='Shared benchmark options after --; -llc-size=SIZE is required')
     args = parser.parse_args()
 
     benchmark_args = args.benchmark_args
     if benchmark_args[:1] == ['--']:
         benchmark_args = benchmark_args[1:]
+
+    if not any(arg.startswith('-llc-size=') and arg != '-llc-size=' for arg in benchmark_args):
+        parser.error('pass -llc-size=SIZE, e.g. -llc-size=32M')
 
     if any(arg.startswith('-output=') for arg in benchmark_args):
         parser.error('Use --output-dir instead of -output=')
