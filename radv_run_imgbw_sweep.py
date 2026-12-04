@@ -30,21 +30,25 @@ def configurations(has_fmask):
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Pass -llc-size=SIZE and optional -exec-size=SIZE, e.g. -- -llc-size=32M -exec-size=64M.",
+        epilog="Example benchmark options: -- -llc-size=32M -exec-size=64M -device=1",
     )
     parser.add_argument("output_dir", type=Path)
     parser.add_argument("--binary", default="build/gpu-ratemeter")
     parser.add_argument("-fmask", choices=("yes", "no"), required=True,
                         help="whether the GPU has FMASK")
+    parser.add_argument("-device", type=int, metavar="N", help="Vulkan device index")
     args, benchmark_args = parser.parse_known_args()
     if benchmark_args[:1] == ["--"]:
         benchmark_args = benchmark_args[1:]
     for arg in benchmark_args:
         name, _, value = arg.partition("=")
-        if name not in ("-llc-size", "-exec-size") or not value:
-            parser.error(f"expected -llc-size=SIZE or -exec-size=SIZE, got {arg!r}")
+        if name not in ("-llc-size", "-exec-size", "-device") or not value:
+            parser.error(f"expected -llc-size=SIZE, -exec-size=SIZE, or -device=N, got {arg!r}")
     if not any(arg.startswith("-llc-size=") for arg in benchmark_args):
         parser.error("pass -llc-size=SIZE, e.g. -llc-size=32M")
+
+    if args.device is not None:
+        benchmark_args.insert(0, f"-device={args.device}")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     failures = []

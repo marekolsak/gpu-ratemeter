@@ -24,6 +24,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', default='build/gpu-ratemeter')
     parser.add_argument('--output-dir', type=Path, default=Path('/tmp/imgbw'))
+    parser.add_argument('-device', type=int, metavar='N', help='Vulkan device index')
     parser.add_argument('benchmark_args', nargs=argparse.REMAINDER,
                         help='Shared benchmark options after --; -llc-size=SIZE is required')
     args = parser.parse_args()
@@ -31,6 +32,9 @@ def main():
     benchmark_args = args.benchmark_args
     if benchmark_args[:1] == ['--']:
         benchmark_args = benchmark_args[1:]
+
+    if args.device is not None:
+        benchmark_args.insert(0, f'-device={args.device}')
 
     if not any(arg.startswith('-llc-size=') and arg != '-llc-size=' for arg in benchmark_args):
         parser.error('pass -llc-size=SIZE, e.g. -llc-size=32M')
